@@ -170,15 +170,38 @@ footer strong{color:#fff}
   <h2 class="heading">Create Your Story</h2>
   <div class="create">
     <form id="storyForm">
+      
+<label for="storyMode">Story Creation Mode</label>
+<select id="storyMode">
+  <option value="generate">Automatic Story - Create New</option>
+  <option value="improve">Custom Story - Improve My Story</option>
+</select>
+
+<label for="genre">Story Genre</label>
+<select id="genre">
+  <option value="adventure">Adventure</option>
+  <option value="comedy">Comedy</option>
+  <option value="fantasy">Fantasy</option>
+  <option value="educational">Educational</option>
+  <option value="emotional">Emotional</option>
+  <option value="other">Other</option>
+</select>
+
       <label for="title">Story Title</label>
       <input id="title" maxlength="100" placeholder="Enter your story title" required>
       <label for="story">Story Description</label>
       <textarea id="story" maxlength="5000" placeholder="Describe your cartoon story..." required></textarea>
+      
+<button class="btn" id="aiGenerateButton" type="button">
+  ✨ Generate Story with AI
+</button>
+<div id="aiMessage" role="status" aria-live="polite"></div>
+
       <label for="language">Language</label>
       <select id="language">
-        <option>English</option>
-        <option>বাংলা</option>
-      </select>
+  <option value="বাংলা">বাংলা</option>
+  <option value="English">English</option>
+</select>
       <button class="btn" id="submitButton" type="submit">Create Story Project</button>
     </form>
     <div id="message" role="status" aria-live="polite"></div>
@@ -228,6 +251,84 @@ function showMessage(text, isError = false) {
   message.textContent = text;
   message.style.color = isError ? "#ff9eae" : "#b6aaff";
 }
+
+const WALLTUCH_API =
+  "https://walltuch-backend.ashikoffice137.workers.dev";
+
+document.getElementById("aiGenerateButton")
+  .addEventListener("click", async function() {
+
+    const button = document.getElementById("aiGenerateButton");
+    const aiMessage = document.getElementById("aiMessage");
+
+    const prompt = document.getElementById("story").value.trim();
+    const mode = document.getElementById("storyMode").value;
+    const genre = document.getElementById("genre").value;
+    const selectedLanguage = document.getElementById("language").value;
+
+    if (!prompt) {
+      aiMessage.textContent =
+        "Please enter a story topic or your own story first.";
+      return;
+    }
+
+    const language =
+      selectedLanguage === "বাংলা" ? "bn" : "en";
+
+    button.disabled = true;
+    button.textContent = "⏳ AI is creating your story...";
+    aiMessage.textContent = "Please wait. Your AI story is being created.";
+
+    try {
+      const response = await fetch(
+        WALLTUCH_API + "/api/generate-story",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            prompt,
+            mode,
+            language,
+            genre
+          })
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || "Story generation failed.");
+      }
+
+      const generatedStory = data.story.trim();
+
+      document.getElementById("story").value = generatedStory;
+
+      const firstLine = generatedStory
+        .split("\n")
+        .map(line => line.replace(/[*#]/g, "").trim())
+        .find(line => line.length > 0);
+
+      if (firstLine) {
+        document.getElementById("title").value =
+          firstLine.replace(/^শিরোনাম:\s*/i, "")
+            .replace(/^title:\s*/i, "")
+            .substring(0, 100);
+      }
+
+      aiMessage.textContent =
+        "🎉 Your AI story has been created! Now click Create Story Project to save it.";
+
+    } catch (error) {
+      aiMessage.textContent =
+        "Error: " + error.message;
+    } finally {
+      button.disabled = false;
+      button.textContent = "✨ Generate Story with AI";
+    }
+  });
 
 function resetForm() {
   document.getElementById("storyForm").reset();
