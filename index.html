@@ -107,6 +107,19 @@ footer strong{color:#fff}
   margin-top: 15px;
   line-height: 1.5;
 }
+  
+#generateCharacterButton {
+  width: 100%;
+  margin-top: 15px;
+}
+
+#characterImagePreview img {
+  width: 100%;
+  max-width: 350px;
+  border-radius: 14px;
+  border: 2px solid #7965ed;
+  margin-top: 15px;
+}
 </style>
 </head>
 <body>
@@ -192,6 +205,13 @@ footer strong{color:#fff}
         maxlength="1500"
         placeholder="Describe your character..."
         required></textarea>
+
+<button class="btn" id="generateCharacterButton" type="button">
+  ✨ Generate Character with AI
+</button>
+
+<div id="characterImagePreview" style="margin-top:20px;text-align:center">
+</div>
 
       <button class="btn" id="characterSubmit" type="submit">
         Save Character
