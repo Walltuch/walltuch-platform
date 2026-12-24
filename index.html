@@ -50,6 +50,20 @@ footer strong{color:#fff}
   section{padding:48px 5%}
   .create{padding:22px}
 }
+  #characterMessage {
+  margin-top: 15px;
+  color: #b6aaff;
+  text-align: center;
+  line-height: 1.5;
+}
+
+#characters .project {
+  overflow-wrap: anywhere;
+}
+
+#characters .project p {
+  margin-top: 8px;
+}
 </style>
 </head>
 <body>
@@ -57,6 +71,7 @@ footer strong{color:#fff}
   <div class="logo">✦ Walltuch</div>
   <nav>
     <a href="#features">Features</a>
+    <a href="#characters">Character Studio</a>
     <a href="#create">Create</a>
     <a href="#projects">My Projects</a>
     <a href="#founder">Founder</a>
@@ -79,6 +94,75 @@ footer strong{color:#fff}
     <div class="card"><h3>🎵 Background Music</h3><p>Add suitable music to your creative projects.</p></div>
     <div class="card"><h3>📺 Video Creator</h3><p>Prepare your story for cartoon video production.</p></div>
     <div class="card"><h3>🚀 YouTube SEO</h3><p>Prepare titles, descriptions and tags for YouTube.</p></div>
+  </div>
+</section>
+  <section id="characters">
+  <h2 class="heading">🎨 Character Studio</h2>
+
+  <div class="create">
+    <form id="characterForm">
+
+      <label for="characterName">Character Name</label>
+      <input id="characterName" maxlength="60"
+        placeholder="Enter character name" required>
+
+      <label for="characterRole">Character Role</label>
+      <select id="characterRole">
+        <option>Hero</option>
+        <option>Heroine</option>
+        <option>Friend</option>
+        <option>Villain</option>
+        <option>Animal</option>
+        <option>Other</option>
+      </select>
+
+      <label for="characterOutfit">Outfit</label>
+      <select id="characterOutfit">
+        <option>Casual Clothes</option>
+        <option>Traditional Clothes</option>
+        <option>School Uniform</option>
+        <option>Fantasy Costume</option>
+        <option>Royal Outfit</option>
+      </select>
+
+      <label for="characterHair">Hair Style</label>
+      <select id="characterHair">
+        <option>Short Hair</option>
+        <option>Long Hair</option>
+        <option>Curly Hair</option>
+        <option>Wavy Hair</option>
+        <option>Other</option>
+      </select>
+
+      <label for="characterStyle">Cartoon Style</label>
+      <select id="characterStyle">
+        <option>3D Cartoon</option>
+        <option>Pixar-like 3D Style</option>
+        <option>Anime Style</option>
+        <option>2D Cartoon</option>
+        <option>Fantasy Cartoon</option>
+      </select>
+
+      <label for="characterDescription">Character Description</label>
+      <textarea id="characterDescription"
+        maxlength="1500"
+        placeholder="Describe your character..."
+        required></textarea>
+
+      <button class="btn" id="characterSubmit" type="submit">
+        Save Character
+      </button>
+
+      <div id="characterMessage" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+
+  <h2 class="heading" style="margin-top:50px">
+    My Characters
+  </h2>
+
+  <div class="projects">
+    <div id="characterList" class="project-list"></div>
   </div>
 </section>
 
@@ -242,7 +326,181 @@ function deleteProject(id) {
   renderProjects();
   showMessage("Story project deleted.");
 }
+// WALLTUCH CHARACTER STUDIO
 
+const CHARACTER_KEY = "walltuch_characters_v1";
+let editingCharacterId = null;
+
+function getCharacters() {
+  try {
+    const data = JSON.parse(
+      localStorage.getItem(CHARACTER_KEY) || "[]"
+    );
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function saveCharacters(characters) {
+  localStorage.setItem(
+    CHARACTER_KEY,
+    JSON.stringify(characters)
+  );
+}
+
+function renderCharacters() {
+  const container = document.getElementById("characterList");
+  const characters = getCharacters();
+
+  if (!characters.length) {
+    container.innerHTML =
+      '<div class="empty">No characters saved yet. Create your first character!</div>';
+    return;
+  }
+
+  container.innerHTML = characters.map(character => `
+    <article class="project">
+      <h3>🎭 ${escapeHTML(character.name)}</h3>
+      <p><strong>Role:</strong> ${escapeHTML(character.role)}</p>
+      <p><strong>Outfit:</strong> ${escapeHTML(character.outfit)}</p>
+      <p><strong>Hair:</strong> ${escapeHTML(character.hair)}</p>
+      <p><strong>Style:</strong> ${escapeHTML(character.style)}</p>
+      <p>${escapeHTML(character.description)}</p>
+
+      <div class="project-actions">
+        <button class="small-btn"
+          type="button"
+          data-edit-character="${escapeHTML(character.id)}">
+          Edit
+        </button>
+
+        <button class="small-btn delete"
+          type="button"
+          data-delete-character="${escapeHTML(character.id)}">
+          Delete
+        </button>
+      </div>
+    </article>
+  `).join("");
+}
+
+function resetCharacterForm() {
+  document.getElementById("characterForm").reset();
+  editingCharacterId = null;
+
+  document.getElementById("characterSubmit").textContent =
+    "Save Character";
+}
+
+document.getElementById("characterForm")
+  .addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const character = {
+      name: document.getElementById("characterName").value.trim(),
+      role: document.getElementById("characterRole").value,
+      outfit: document.getElementById("characterOutfit").value,
+      hair: document.getElementById("characterHair").value,
+      style: document.getElementById("characterStyle").value,
+      description: document.getElementById("characterDescription").value.trim()
+    };
+
+    if (!character.name || !character.description) {
+      return;
+    }
+
+    try {
+      const characters = getCharacters();
+
+      if (editingCharacterId) {
+        const index = characters.findIndex(
+          item => item.id === editingCharacterId
+        );
+
+        if (index !== -1) {
+          characters[index] = {
+            ...characters[index],
+            ...character
+          };
+        }
+      } else {
+        characters.unshift({
+          id: (window.crypto && crypto.randomUUID)
+            ? crypto.randomUUID()
+            : String(Date.now()),
+          ...character,
+          date: new Date().toLocaleString()
+        });
+      }
+
+      saveCharacters(characters);
+      resetCharacterForm();
+
+      document.getElementById("characterMessage").textContent =
+        "Character saved successfully!";
+
+      renderCharacters();
+
+    } catch (error) {
+      document.getElementById("characterMessage").textContent =
+        "Could not save character. Please try again.";
+    }
+  });
+
+document.getElementById("characterList")
+  .addEventListener("click", function(event) {
+
+    const editButton = event.target.closest("[data-edit-character]");
+    const deleteButton = event.target.closest("[data-delete-character]");
+
+    if (editButton) {
+      const id = editButton.dataset.editCharacter;
+      const character = getCharacters().find(item => item.id === id);
+
+      if (!character) return;
+
+      document.getElementById("characterName").value = character.name;
+      document.getElementById("characterRole").value = character.role;
+      document.getElementById("characterOutfit").value = character.outfit;
+      document.getElementById("characterHair").value = character.hair;
+      document.getElementById("characterStyle").value = character.style;
+      document.getElementById("characterDescription").value = character.description;
+
+      editingCharacterId = id;
+
+      document.getElementById("characterSubmit").textContent =
+        "Update Character";
+
+      document.getElementById("characters")
+        .scrollIntoView({ behavior: "smooth" });
+    }
+
+    if (deleteButton) {
+      const id = deleteButton.dataset.deleteCharacter;
+
+      if (!confirm("Are you sure you want to delete this character?")) {
+        return;
+      }
+
+      const characters = getCharacters().filter(
+        item => item.id !== id
+      );
+
+      saveCharacters(characters);
+
+      if (editingCharacterId === id) {
+        resetCharacterForm();
+      }
+
+      renderCharacters();
+
+      document.getElementById("characterMessage").textContent =
+        "Character deleted successfully.";
+    }
+  });
+
+renderCharacters();
 renderProjects();
 </script>
 </body>
