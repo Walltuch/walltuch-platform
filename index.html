@@ -64,6 +64,49 @@ footer strong{color:#fff}
 #characters .project p {
   margin-top: 8px;
 }
+
+/* WALLTUCH STORY TO SCENES */
+.scene-studio {
+  max-width: 850px;
+  margin: auto;
+  background: #151d32;
+  padding: 30px;
+  border: 1px solid #293550;
+  border-radius: 16px;
+}
+
+.scene-output {
+  margin-top: 25px;
+  display: grid;
+  gap: 16px;
+}
+
+.scene-card {
+  background: #0b1020;
+  border: 1px solid #3a4560;
+  border-radius: 12px;
+  padding: 20px;
+  overflow-wrap: anywhere;
+}
+
+.scene-card h3 {
+  color: #a99cff;
+  margin-bottom: 12px;
+}
+
+.scene-card pre {
+  color: #c3c8d8;
+  white-space: pre-wrap;
+  font-family: Arial, sans-serif;
+  line-height: 1.7;
+}
+
+#sceneMessage {
+  text-align: center;
+  color: #b6aaff;
+  margin-top: 15px;
+  line-height: 1.5;
+}
 </style>
 </head>
 <body>
@@ -73,6 +116,7 @@ footer strong{color:#fff}
     <a href="#features">Features</a>
     <a href="#characters">Character Studio</a>
     <a href="#create">Create</a>
+    <a href="#scenes">Scenes</a>
     <a href="#projects">My Projects</a>
     <a href="#founder">Founder</a>
   </nav>
@@ -208,6 +252,64 @@ footer strong{color:#fff}
   </div>
 </section>
 
+
+<section id="scenes">
+  <h2 class="heading">🎬 Story to Scenes Studio</h2>
+
+  <div class="scene-studio">
+
+    <label for="sceneProjectSelect">
+      Choose a Saved Story
+    </label>
+
+    <select id="sceneProjectSelect">
+      <option value="">Select a saved story</option>
+    </select>
+
+    <label for="sceneStory">
+      Your Complete Story
+    </label>
+
+    <textarea
+      id="sceneStory"
+      maxlength="12000"
+      placeholder="Paste your complete cartoon story here..."
+      required
+    ></textarea>
+
+    <label for="sceneLanguage">Scene Language</label>
+
+    <select id="sceneLanguage">
+      <option value="bn">বাংলা</option>
+      <option value="en">English</option>
+      <option value="both">Bangla + English</option>
+    </select>
+
+    <label for="sceneCount">Number of Scenes</label>
+
+    <select id="sceneCount">
+      <option value="3">3 Scenes</option>
+      <option value="5" selected>5 Scenes</option>
+      <option value="6">6 Scenes</option>
+      <option value="8">8 Scenes</option>
+      <option value="10">10 Scenes</option>
+      <option value="12">12 Scenes</option>
+    </select>
+
+    <button
+      class="btn"
+      id="generateScenesButton"
+      type="button"
+    >
+      ✨ Generate Scenes with AI
+    </button>
+
+    <div id="sceneMessage" role="status" aria-live="polite"></div>
+
+    <div id="sceneOutput" class="scene-output"></div>
+
+  </div>
+</section>
 <section id="projects">
   <h2 class="heading">My Story Projects</h2>
   <div class="projects">
@@ -600,6 +702,177 @@ document.getElementById("characterList")
         "Character deleted successfully.";
     }
   });
+
+// WALLTUCH STORY TO SCENES SYSTEM
+
+const SCENE_STORAGE_KEY = "walltuch_scenes_v1";
+
+function getSavedScenes() {
+  try {
+    const data = JSON.parse(
+      localStorage.getItem(SCENE_STORAGE_KEY) || "[]"
+    );
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function renderSceneProjects() {
+  const select = document.getElementById("sceneProjectSelect");
+  const projects = getProjects();
+
+  const previousValue = select.value;
+
+  select.innerHTML =
+    '<option value="">Select a saved story</option>';
+
+  projects.forEach(project => {
+    const option = document.createElement("option");
+    option.value = project.id;
+    option.textContent = project.title;
+    select.appendChild(option);
+  });
+
+  if (projects.some(project => project.id === previousValue)) {
+    select.value = previousValue;
+  }
+}
+
+document.getElementById("sceneProjectSelect")
+  .addEventListener("change", function() {
+    const project = getProjects().find(
+      item => item.id === this.value
+    );
+
+    if (project) {
+      document.getElementById("sceneStory").value =
+        project.story;
+    }
+  });
+
+function renderSceneHistory() {
+  const container = document.getElementById("sceneOutput");
+  const savedScenes = getSavedScenes();
+
+  if (!savedScenes.length) {
+    container.innerHTML = "";
+    return;
+  }
+
+  container.innerHTML = savedScenes.map(item => `
+    <article class="scene-card">
+      <h3>🎬 ${escapeHTML(item.title)}</h3>
+      <p class="project-meta">${escapeHTML(item.date)}</p>
+      <pre>${escapeHTML(item.scenes)}</pre>
+      <button
+        class="small-btn delete"
+        type="button"
+        data-delete-scene="${escapeHTML(item.id)}"
+      >Delete Scenes</button>
+    </article>
+  `).join("");
+}
+
+document.getElementById("sceneOutput")
+  .addEventListener("click", function(event) {
+    const button = event.target.closest("[data-delete-scene]");
+    if (!button) return;
+
+    const id = button.dataset.deleteScene;
+
+    if (!confirm("Delete these generated scenes?")) return;
+
+    const remaining = getSavedScenes().filter(
+      item => item.id !== id
+    );
+
+    localStorage.setItem(
+      SCENE_STORAGE_KEY,
+      JSON.stringify(remaining)
+    );
+
+    renderSceneHistory();
+  });
+
+document.getElementById("generateScenesButton")
+  .addEventListener("click", async function() {
+
+    const button = this;
+    const message = document.getElementById("sceneMessage");
+    const story = document.getElementById("sceneStory").value.trim();
+    const language = document.getElementById("sceneLanguage").value;
+    const sceneCount = Number(
+      document.getElementById("sceneCount").value
+    );
+
+    if (!story) {
+      message.textContent = "Please enter or select a story first.";
+      return;
+    }
+
+    if (story.length > 12000) {
+      message.textContent = "Story must be under 12000 characters.";
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "⏳ AI is creating scenes...";
+    message.textContent = "Please wait. AI is dividing your story into scenes.";
+
+    try {
+      const response = await fetch(
+        WALLTUCH_API + "/api/generate-scenes",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            story,
+            language,
+            sceneCount
+          })
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || "Scene generation failed.");
+      }
+
+      const sceneRecord = {
+        id: data.sceneId || String(Date.now()),
+        title: "AI Generated Scenes",
+        scenes: data.scenes,
+        date: new Date().toLocaleString()
+      };
+
+      const saved = getSavedScenes();
+      saved.unshift(sceneRecord);
+
+      localStorage.setItem(
+        SCENE_STORAGE_KEY,
+        JSON.stringify(saved)
+      );
+
+      message.textContent =
+        "🎉 Your scenes have been generated and saved!";
+
+      renderSceneHistory();
+
+    } catch (error) {
+      message.textContent = "Error: " + error.message;
+    } finally {
+      button.disabled = false;
+      button.textContent = "✨ Generate Scenes with AI";
+    }
+  });
+
+// Load saved scenes and story choices
+renderSceneProjects();
+renderSceneHistory();
 
 renderCharacters();
 renderProjects();
