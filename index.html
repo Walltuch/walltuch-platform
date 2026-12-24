@@ -549,6 +549,74 @@ function deleteProject(id) {
   renderProjects();
   showMessage("Story project deleted.");
 }
+
+// WALLTUCH AI CHARACTER IMAGE GENERATOR
+
+document.getElementById("generateCharacterButton")
+  .addEventListener("click", async function() {
+
+    const button = this;
+    const message = document.getElementById("characterMessage");
+    const preview = document.getElementById("characterImagePreview");
+
+    const name = document.getElementById("characterName").value.trim();
+    const role = document.getElementById("characterRole").value;
+    const outfit = document.getElementById("characterOutfit").value;
+    const hair = document.getElementById("characterHair").value;
+    const style = document.getElementById("characterStyle").value;
+    const description = document.getElementById("characterDescription").value.trim();
+
+    if (!name || !description) {
+      message.textContent = "Please enter character name and description first.";
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "⏳ AI is creating character...";
+    message.textContent = "Please wait. AI is generating your character image.";
+    preview.innerHTML = "";
+
+    try {
+      const response = await fetch(
+        WALLTUCH_API + "/api/generate-character",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            name,
+            role,
+            outfit,
+            hair,
+            style,
+            description
+          })
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success || !data.image) {
+        throw new Error(data.error || "Character image generation failed.");
+      }
+
+      const image = document.createElement("img");
+      image.src = data.image;
+      image.alt = name + " AI Character";
+
+      preview.appendChild(image);
+
+      message.textContent =
+        "🎉 Character image generated successfully! Click Save Character to save the character details.";
+
+    } catch (error) {
+      message.textContent = "Error: " + error.message;
+    } finally {
+      button.disabled = false;
+      button.textContent = "✨ Generate Character with AI";
+    }
+  });
 // WALLTUCH CHARACTER STUDIO
 
 const CHARACTER_KEY = "walltuch_characters_v1";
