@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Walltuch - Free AI Cartoon Video Creator</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#0b1020;color:#fff}
+header{padding:22px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #263047}
+.logo{font-size:27px;font-weight:bold;color:#8b7cff}
+nav a{color:#ddd;text-decoration:none;margin-left:22px}
+.hero{text-align:center;padding:95px 20px 75px;background:radial-gradient(circle at top,#30276a,#0b1020 65%)}
+.hero h1{font-size:clamp(38px,6vw,65px);max-width:850px;margin:auto;line-height:1.12}
+.hero h1 span{color:#9c8cff}
+.hero p{color:#c3c8d8;margin:22px auto;max-width:650px;line-height:1.7}
+.btn{display:inline-block;background:#7965ed;color:white;padding:14px 25px;border-radius:9px;text-decoration:none;font-weight:bold;border:0;cursor:pointer}
+section{padding:65px 7%}
+.heading{text-align:center;font-size:32px;margin-bottom:35px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.card{background:#151d32;padding:27px;border:1px solid #293550;border-radius:15px}
+.card h3{margin:12px 0;color:#a99cff}
+.card p{color:#bac2d4;line-height:1.6}
+.create{max-width:650px;margin:auto;background:#151d32;padding:30px;border-radius:16px}
+label{display:block;margin:18px 0 8px}
+input,textarea,select{width:100%;padding:13px;border-radius:8px;border:1px solid #3a4560;background:#0b1020;color:white}
+textarea{min-height:100px}
+.create button{margin-top:20px;width:100%}
+#message{margin-top:15px;color:#b6aaff;text-align:center}
+.founder{text-align:center;background:#151d32;border-radius:18px;padding:35px}
+.avatar{width:125px;height:125px;border-radius:50%;background:#303a55;margin:0 auto 18px;display:grid;place-items:center;font-size:45px}
+footer{text-align:center;padding:30px;color:#aab2c5;border-top:1px solid #263047}
+footer strong{color:#fff}
+@media(max-width:600px){nav a{margin-left:9px;font-size:13px}header{padding:18px 5%}.hero{padding-top:65px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">✦ Walltuch</div>
+  <nav>
+    <a href="#features">Features</a>
+    <a href="#create">Create</a>
+    <a href="#founder">Founder</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <h1>Turn Your Stories Into <span>3D Cartoon Videos</span></h1>
+  <p>Create amazing cartoon stories for your family and audience.
+  Walltuch is designed to make creative video production accessible to everyone.</p>
+  <a class="btn" href="#create">Start Creating Free →</a>
+</div>
+
+<section id="features">
+  <h2 class="heading">Everything You Need</h2>
+  <div class="cards">
+    <div class="card"><h3>🎨 Character Studio</h3><p>Create unique cartoon characters for every story.</p></div>
+    <div class="card"><h3>🎬 Scene Planner</h3><p>Plan and organize your cartoon story scenes.</p></div>
+    <div class="card"><h3>🎙️ AI Voice</h3><p>Plan character dialogue and narration.</p></div>
+    <div class="card"><h3>🎵 Background Music</h3><p>Add suitable music to your creative projects.</p></div>
+    <div class="card"><h3>📺 Video Creator</h3><p>Prepare your story for cartoon video production.</p></div>
+    <div class="card"><h3>🚀 YouTube SEO</h3><p>Prepare titles, descriptions and tags for YouTube.</p></div>
+  </div>
+</section>
+
+<section id="create">
+  <h2 class="heading">Create Your Story</h2>
+  <div class="create">
+    <label>Story Title</label>
+    <input id="title" placeholder="Enter your story title">
+    <label>Story Description</label>
+    <textarea id="story" placeholder="Describe your cartoon story..."></textarea>
+    <label>Language</label>
+    <select id="language">
+      <option>English</option>
+      <option>বাংলা</option>
+    </select>
+    <button class="btn" onclick="createStory()">Create Story Project</button>
+    <div id="message"></div>
+  </div>
+</section>
+
+<section id="founder">
+  <h2 class="heading">Meet The Founder</h2>
+  <div class="founder">
+    <div class="avatar">👤</div>
+    <h2>Md Ashikur Rahman</h2>
+    <p style="color:#b9c2d5;margin-top:10px">Founder & Creator of Walltuch</p>
+  </div>
+</section>
+
+<footer>
+  © 2026 Walltuch. All rights reserved.<br><br>
+  Created by <strong>Md Ashikur Rahman</strong>
+</footer>
+
+<script>
+function createStory(){
+  const title=document.getElementById('title').value.trim();
+  const story=document.getElementById('story').value.trim();
+  const message=document.getElementById('message');
+  if(!title || !story){
+    message.textContent="Please enter a story title and description.";
+    return;
+  }
+  message.textContent="Your story project details are ready! AI video generation will be connected in a future version.";
+}
+</script>
+</body>
+</html>
