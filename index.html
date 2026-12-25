@@ -307,39 +307,7 @@ footer strong{color:#fff}
 
     <label for="sceneCount">Number of Scenes</label>
 
-    <select id="sceneCount">
-      <option value="3">3 Scenes</option>
-      <option value="5" selected>5 Scenes</option>
-      <option value="6">6 Scenes</option>
-      <option value="8">8 Scenes</option>
-      <option value="10">10 Scenes</option>
-      <option value="12">12 Scenes</option>
-    </select>
-
-    <button
-      class="btn"
-      id="generateScenesButton"
-      type="button"
-    >
-      ✨ Generate Scenes with AI
-    </button>
-
-    <div id="sceneMessage" role="status" aria-live="polite"></div>
-
-    <div id="sceneOutput" class="scene-output"></div>
-
-  </div>
-</section>
-<section id="projects">
-  <h2 class="heading">My Story Projects</h2>
-  <div class="projects">
-    <div id="projectList" class="project-list"></div>
-  </div>
-</section>
-
-<section id="founder">
-  <h2 class="heading">Meet The Founder</h2>
-  <div class="founder">
+  generateScenesButton
     <img src="founder.jpeg" alt="Md Ashikur Rahman" class="avatar">
     <h2>Md Ashikur Rahman</h2>
     <p style="color:#b9c2d5;margin-top:10px">Founder & Creator of Walltuch</p>
@@ -632,7 +600,17 @@ function getCharacters() {
     return [];
   }
 }
-
+function getCharacterReferences() {
+  return getCharacters()
+    .filter(character => character.image)
+    .map(character => ({
+      id: character.id,
+      name: character.name,
+      role: character.role,
+      image: character.image,
+      description: character.description
+    }));
+}
 function saveCharacters(characters) {
   localStorage.setItem(
     CHARACTER_KEY,
