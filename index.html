@@ -377,11 +377,11 @@ document.getElementById("aiGenerateButton")
           headers: {
             "Content-Type": "application/json"
           },
-          body: JSON.stringify({
-  story,
+         body: JSON.stringify({
+  prompt,
+  mode,
   language,
-  sceneCount,
-  characters: getCharacterReferences()
+  genre
 })
         }
       );
