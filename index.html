@@ -688,14 +688,25 @@ document.getElementById("characterForm")
   .addEventListener("submit", function(event) {
     event.preventDefault();
 
-    const character = {
-      name: document.getElementById("characterName").value.trim(),
-      role: document.getElementById("characterRole").value,
-      outfit: document.getElementById("characterOutfit").value,
-      hair: document.getElementById("characterHair").value,
-      style: document.getElementById("characterStyle").value,
-      description: document.getElementById("characterDescription").value.trim()
-    };
+   
+const oldCharacter = editingCharacterId
+  ? getCharacters().find(item => item.id === editingCharacterId)
+  : null;
+
+const character = {
+  name: document.getElementById("characterName").value.trim(),
+  role: document.getElementById("characterRole").value,
+  outfit: document.getElementById("characterOutfit").value,
+  hair: document.getElementById("characterHair").value,
+  style: document.getElementById("characterStyle").value,
+  description: document.getElementById("characterDescription").value.trim(),
+
+  image:
+    document.querySelector("#characterImagePreview img")?.src ||
+    oldCharacter?.image ||
+    ""
+};
+
 
     if (!character.name || !character.description) {
       return;
