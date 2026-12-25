@@ -378,11 +378,11 @@ document.getElementById("aiGenerateButton")
             "Content-Type": "application/json"
           },
           body: JSON.stringify({
-            prompt,
-            mode,
-            language,
-            genre
-          })
+  story,
+  language,
+  sceneCount,
+  characters: getCharacterReferences()
+})
         }
       );
 
