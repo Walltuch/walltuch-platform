@@ -272,6 +272,13 @@ footer strong{color:#fff}
   </div>
 </section>
 
+<section id="projects">
+  <h2 class="heading">📁 My Story Projects</h2>
+
+  <div class="projects">
+    <div id="projectList" class="project-list"></div>
+  </div>
+</section>
 
 <section id="scenes">
   <h2 class="heading">🎬 Story to Scenes Studio</h2>
@@ -307,12 +314,37 @@ footer strong{color:#fff}
 
     <label for="sceneCount">Number of Scenes</label>
 
-  generateScenesButton
-    <img src="founder.jpeg" alt="Md Ashikur Rahman" class="avatar">
-    <h2>Md Ashikur Rahman</h2>
-    <p style="color:#b9c2d5;margin-top:10px">Founder & Creator of Walltuch</p>
+    <select id="sceneCount">
+      <option value="3">3 Scenes</option>
+      <option value="4">4 Scenes</option>
+      <option value="5">5 Scenes</option>
+      <option value="6" selected>6 Scenes</option>
+      <option value="8">8 Scenes</option>
+      <option value="10">10 Scenes</option>
+      <option value="12">12 Scenes</option>
+    </select>
+
+    <button id="generateScenesButton" type="button">
+      Generate Scenes
+    </button>
+
+    <div id="sceneMessage" role="status" aria-live="polite"></div>
+
+    <div id="sceneOutput" class="scene-output"></div>
+
   </div>
 </section>
+
+<section id="founder">
+  <div class="founder">
+    <img src="founder.jpeg" alt="Md Ashikur Rahman" class="avatar">
+    <h2>Md Ashikur Rahman</h2>
+    <p style="color:#b9c2d5;margin-top:10px">
+      Founder & Creator of Walltuch
+    </p>
+  </div>
+</section>
+
 
 <footer>
   © 2026 Walltuch. All rights reserved.<br><br>
@@ -914,10 +946,11 @@ document.getElementById("generateScenesButton")
             "Content-Type": "application/json"
           },
           body: JSON.stringify({
-            story,
-            language,
-            sceneCount
-          })
+  story,
+  language,
+  sceneCount,
+  characters: getCharacterReferences()
+})
         }
       );
 
