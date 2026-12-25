@@ -652,6 +652,15 @@ function renderCharacters() {
 
   container.innerHTML = characters.map(character => `
     <article class="project">
+    
+      ${character.image ? `
+        <img
+          src="${escapeHTML(character.image)}"
+          alt="${escapeHTML(character.name)}"
+          style="width:100%;max-width:300px;border-radius:12px;margin-bottom:15px;"
+        >
+      ` : ""}
+
       <h3>🎭 ${escapeHTML(character.name)}</h3>
       <p><strong>Role:</strong> ${escapeHTML(character.role)}</p>
       <p><strong>Outfit:</strong> ${escapeHTML(character.outfit)}</p>
