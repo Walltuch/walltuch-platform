@@ -652,7 +652,6 @@ function renderCharacters() {
 
   container.innerHTML = characters.map(character => `
     <article class="project">
-    
       ${character.image ? `
         <img
           src="${escapeHTML(character.image)}"
